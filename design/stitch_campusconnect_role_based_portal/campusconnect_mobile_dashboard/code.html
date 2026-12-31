@@ -1,0 +1,458 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusConnect — Mobile Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'primary-soft': '#EFF4FF',
+        'on-primary-soft': '#002682',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCE1FF',
+        'light-on-secondary-container': '#1D2C63',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCF',
+        'light-on-tertiary-container': '#5C1900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F5F7FB',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#F5F7FB',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F0F2F8',
+        'light-surface-container': '#E8ECF5',
+        'light-surface-container-high': '#E2E6F0',
+        'light-surface-container-highest': '#D8DDE9',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E4F0',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#D0D5E2',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#DCE1FF',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFC9B7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Mobile Drawer Backdrop -->
+    <div id="mobile-drawer-backdrop" onclick="toggleMobileNav(false)" class="fixed inset-0 bg-light-on-surface/40 z-30 hidden"></div>
+
+    <!-- Slide-out Mobile Navigation Drawer -->
+    <aside id="mobile-drawer" class="fixed top-0 left-0 z-40 w-64 min-h-[884px] bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-transform duration-surface-enter -translate-x-full" data-stitch-vh="min-h-[884px]===min-h-screen">
+      <div>
+        <div class="h-16 px-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]">school</span>
+            </div>
+            <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">CampusConnect</span>
+          </div>
+          <button type="button" onclick="toggleMobileNav(false)" aria-label="Close menu" class="w-8 h-8 rounded inline-flex items-center justify-center text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+        <nav id="mobile-nav-links" class="p-gutter-md flex flex-col gap-gutter-xs">
+          <!-- Populated by JS -->
+        </nav>
+      </div>
+      <div class="p-gutter-md border-t border-light-outline-variant">
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Connecting Students Through Campus Events.</p>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Navigation Bar -->
+    <header class="sticky top-0 z-20 h-16 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <button type="button" onclick="toggleMobileNav(true)" aria-label="Open menu" class="w-9 h-9 rounded border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[20px]">menu</span>
+        </button>
+        <div class="min-w-0">
+          <h1 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">CampusConnect</h1>
+        </div>
+      </div>
+
+      <!-- Top-Right Role Switcher -->
+      <div class="relative shrink-0">
+        <select id="mobile-role-switcher" aria-label="Switch active role" onchange="switchMobileRole(this.value)" class="appearance-none pl-8 pr-7 py-1.5 rounded bg-primary-soft border border-light-primary text-on-primary-soft font-label text-label-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-light-primary">
+          <option value="student">Student</option>
+          <option value="organizer">Organizer</option>
+          <option value="admin">Admin</option>
+        </select>
+        <span class="material-symbols-outlined text-[16px] text-on-primary-soft absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none">school</span>
+        <span class="material-symbols-outlined text-[16px] text-on-primary-soft absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+      </div>
+    </header>
+
+    <!-- Mobile Main Content -->
+    <main id="mobile-main" class="flex-1 p-gutter-md flex flex-col gap-gutter-md">
+      <!-- Populated by JS -->
+    </main>
+  </div>
+
+  <!-- Mobile Toast -->
+  <div id="mobile-toast" role="status" aria-live="polite" class="fixed bottom-4 left-4 right-4 z-50 hidden items-center gap-gutter-sm px-gutter-md py-3 rounded-md bg-light-inverse-surface text-light-inverse-on-surface shadow-lg">
+    <span class="material-symbols-outlined text-[18px] text-light-inverse-primary">check_circle</span>
+    <span id="mobile-toast-msg" class="font-label text-label-md" data-design-text-token="label-md">Updated</span>
+  </div>
+
+  <script data-stitch-original-script="2519c98f587ab7c6===../../images/event_hackathon.jpg|||55dca7f95987ea24===../../images/event_career_fair.jpg|||b887dd184306e096===../../images/event_ai_symposium.jpg">
+    const mState = {
+      role: 'student',
+      search: '',
+      category: 'All',
+      events: [
+        {
+          id: 'm-1',
+          title: 'Annual Campus Hackathon 2027',
+          category: 'Technology',
+          status: 'Open',
+          organizer: 'ACM Student Chapter',
+          date: 'Jan 18, 2027 · 9:00 AM',
+          location: 'Innovation Hall 204',
+          registered: 142,
+          capacity: 200,
+          image: 'https://lh3.googleusercontent.com/aida/ALJJyrCIGW8XNoOXzX5iIGw3EMdo3R_ED9UbEuGdV81jkshojPSY_-Dfg0VHv3jHR_liOX1Zoat_wnyUl-kb3cgW582mlvpNyjxxwSPRAsqOWWQdlRBDWx1irW6JvQ_g6M6ershbx3qP_x5GUVGIv9RUxrrToXK7G00fq4lsOp2CXrdgdg8nvDC2L5RPa7lcxo-vakb1HB-eq5rqC-XwsIbQpO3OIe-i3rems47wHWqERoMmALvDdZ-XPQui',
+          joined: true
+        },
+        {
+          id: 'm-2',
+          title: 'Spring Career & Internship Fair',
+          category: 'Career',
+          status: 'Filling Fast',
+          organizer: 'Career Services Center',
+          date: 'Jan 24, 2027 · 10:30 AM',
+          location: 'Student Union Ballroom',
+          registered: 284,
+          capacity: 300,
+          image: 'https://lh3.googleusercontent.com/aida/ALJJyrBtta0eXfxwcG5WY8mrpBElgkX7kCGeguX9R28gzahJR8Nalfw0op7f-Nz0121iX7_GugFwOu2nCyU9F8tbpjMMB7v_hRhY667amU81eW7VkwPGK-DIPrbeo2hzGEMZnzAKAe15rhxMt8nHXUBlCkF2OwW-KP__egiMgSFrmD-aOW_geH6uhdxYw6EB4bYl7MEbX-eI2oS-mHnme-WT-KnuARth5Aq6MK79h0DLb2g5Xe3tvbp5GZnxtnE',
+          joined: false
+        },
+        {
+          id: 'm-3',
+          title: 'Applied AI & Ethics Symposium',
+          category: 'Academic',
+          status: 'Open',
+          organizer: 'Data Science Society',
+          date: 'Feb 02, 2027 · 2:00 PM',
+          location: 'Science Auditorium A',
+          registered: 96,
+          capacity: 150,
+          image: 'https://lh3.googleusercontent.com/aida/ALJJyrA9Y2hkAsLkM-UJtqytIgOmQKKP4r0np2KnQtIXaaBI8Ls0IMYvHLwcY0FU5guKZ1rIQiB3PtH_4i0-Te82DkESYiM19L35naalBuTqbdwYInOHj3x4t2HMH_hWSmlj4zmhDevNTXtVveJ3u4WgccK3wlVKct2dEn6QQrK0kTAjPxch3EurEpMXzCuwEMSPBLJ9OqtBsjVHO5ud04vdxZ60VPwXzL5v3v8xFMoMvC7W8fCKio4JwfSn8DfE',
+          joined: false
+        }
+      ]
+    };
+
+    const roleMenus = {
+      student: ['Dashboard', 'Explore Events', 'Upcoming Events', 'My Events'],
+      organizer: ['Dashboard', 'Create Event', 'Manage Events', 'Participants'],
+      admin: ['Dashboard', 'All Events', 'Students', 'Organizers', 'Registrations', 'Analytics']
+    };
+
+    function toggleMobileNav(open) {
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+      if (open) {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function switchMobileRole(role) {
+      mState.role = role;
+      renderMobile();
+      showMobileToast('Switched to ' + role.charAt(0).toUpperCase() + role.slice(1) + ' view');
+    }
+
+    function toggleMobileRegister(id) {
+      const evt = mState.events.find(e => e.id === id);
+      if (!evt) return;
+      evt.joined = !evt.joined;
+      evt.registered += evt.joined ? 1 : -1;
+      renderMobile();
+      showMobileToast(evt.joined ? 'Registered for ' + evt.title : 'Unregistered from ' + evt.title);
+    }
+
+    function renderMobile() {
+      // Nav drawer items
+      document.getElementById('mobile-nav-links').innerHTML = roleMenus[mState.role].map((label, idx) => `
+        <button type="button" onclick="toggleMobileNav(false)" class="w-full px-3 py-2.5 rounded text-left font-label text-label-lg ${idx === 0 ? 'bg-primary-soft text-on-primary-soft' : 'text-light-on-surface-variant'}">
+          ${label}
+        </button>
+      `).join('');
+
+      const main = document.getElementById('mobile-main');
+
+      if (mState.role === 'student') {
+        const filtered = mState.events.filter(e =>
+          (!mState.search || e.title.toLowerCase().includes(mState.search.toLowerCase())) &&
+          (mState.category === 'All' || e.category === mState.category)
+        );
+        main.innerHTML = `
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Available Events</span>
+              <p class="font-headline text-display-lg-mobile text-light-on-surface tabular-nums mt-1" data-design-text-token="display-lg-mobile">${mState.events.length}</p>
+            </article>
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Registered</span>
+              <p class="font-headline text-display-lg-mobile text-light-on-surface tabular-nums mt-1" data-design-text-token="display-lg-mobile">522</p>
+            </article>
+          </div>
+
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-sm flex flex-col gap-gutter-sm">
+            <div class="relative">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+              <input type="search" value="${mState.search}" oninput="mState.search = this.value; renderMobile();" placeholder="Search campus events..." class="w-full pl-9 pr-3 py-2 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md">
+            </div>
+            <select onchange="mState.category = this.value; renderMobile();" aria-label="Category filter" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md">
+              <option value="All" ${mState.category === 'All' ? 'selected' : ''}>All Categories</option>
+              <option value="Technology" ${mState.category === 'Technology' ? 'selected' : ''}>Technology</option>
+              <option value="Career" ${mState.category === 'Career' ? 'selected' : ''}>Career</option>
+              <option value="Academic" ${mState.category === 'Academic' ? 'selected' : ''}>Academic</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md">
+            ${filtered.map(evt => `
+              <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden shadow-sm">
+                <div class="h-36 relative">
+                  <img src="${evt.image}" alt="${evt.title}" class="w-full h-full object-cover" />
+                  <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm">${evt.category}</span>
+                  <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full ${evt.status === 'Open' ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container'} font-label text-label-sm">${evt.status}</span>
+                </div>
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">${evt.title}</h2>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">${evt.date} · ${evt.location}</p>
+                </div>
+                <footer class="px-gutter-md py-3 border-t border-light-outline-variant bg-light-surface-container-low/40 flex items-center justify-between">
+                  <span class="font-label text-label-md text-light-on-surface-variant tabular-nums">${evt.registered} / ${evt.capacity}</span>
+                  <button type="button" onclick="toggleMobileRegister('${evt.id}')" class="px-3 py-1.5 rounded font-label text-label-md ${evt.joined ? 'bg-success-container text-on-success-container' : 'bg-light-primary text-light-on-primary'}">
+                    ${evt.joined ? 'Registered' : 'Register'}
+                  </button>
+                </footer>
+              </article>
+            `).join('')}
+          </div>
+        `;
+      } else if (mState.role === 'organizer') {
+        main.innerHTML = `
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Organizer Studio</h2>
+            <a href="../create-event-form/CreateEventForm.html" class="px-3 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">+ Create New Event</a>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Events Created</span>
+              <p class="font-headline text-display-lg-mobile text-light-on-surface tabular-nums mt-1">6</p>
+            </article>
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Registrations</span>
+              <p class="font-headline text-display-lg-mobile text-light-on-surface tabular-nums mt-1">924</p>
+            </article>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            ${mState.events.map(evt => `
+              <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-xs">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 class="font-headline text-title-md text-light-on-surface">${evt.title}</h3>
+                  <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums shrink-0">${evt.registered}/${evt.capacity}</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant">${evt.date}</p>
+                <div class="pt-2 flex items-center gap-gutter-sm">
+                  <a href="../event-participation-list/EventParticipationList.html" class="px-2.5 py-1.5 rounded bg-primary-soft text-on-primary-soft font-label text-label-md">Participants</a>
+                  <a href="../create-event-form/CreateEventForm.html" class="px-2.5 py-1.5 rounded border border-light-outline-variant text-light-on-surface font-label text-label-md">Edit</a>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        main.innerHTML = `
+          <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Platform Overview</h2>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Total Students</span>
+              <p class="font-headline text-display-lg-mobile text-light-on-surface tabular-nums mt-1">1,840</p>
+            </article>
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Organizers</span>
+              <p class="font-headline text-display-lg-mobile text-light-on-surface tabular-nums mt-1">4</p>
+            </article>
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Total Events</span>
+              <p class="font-headline text-display-lg-mobile text-light-on-surface tabular-nums mt-1">6</p>
+            </article>
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Registrations</span>
+              <p class="font-headline text-display-lg-mobile text-light-on-surface tabular-nums mt-1">924</p>
+            </article>
+          </div>
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+            <h3 class="font-headline text-title-md text-light-on-surface">Recent Platform Activity</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Applied AI Symposium published · 2h ago</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Career Fair reached 94% capacity · Today</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Cultural Showcase hit 250/250 spots · Yesterday</p>
+          </div>
+        `;
+      }
+    }
+
+    let mToastTimer = null;
+    function showMobileToast(msg) {
+      const el = document.getElementById('mobile-toast');
+      document.getElementById('mobile-toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(mToastTimer);
+      mToastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2400);
+    }
+
+    renderMobile();
+  </script>
+
+
+</body></html>

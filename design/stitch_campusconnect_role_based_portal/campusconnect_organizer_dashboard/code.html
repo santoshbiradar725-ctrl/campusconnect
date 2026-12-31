@@ -1,0 +1,633 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusConnect — Organizer Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'primary-soft': '#EFF4FF',
+        'on-primary-soft': '#002682',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCE1FF',
+        'light-on-secondary-container': '#1D2C63',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCF',
+        'light-on-tertiary-container': '#5C1900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F5F7FB',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#F5F7FB',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F0F2F8',
+        'light-surface-container': '#E8ECF5',
+        'light-surface-container-high': '#E2E6F0',
+        'light-surface-container-highest': '#D8DDE9',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E4F0',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#D0D5E2',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#DCE1FF',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFC9B7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-light-on-surface/40 z-30 lg:hidden hidden"></div>
+
+    <!-- Persistent Organizer Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 w-64 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-16 px-gutter-lg border-b border-light-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">school</span>
+            </div>
+            <div>
+              <span class="font-headline text-title-md text-light-on-surface block leading-tight" data-design-text-token="title-md">CampusConnect</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant block leading-tight" data-design-text-token="body-sm">Event Portal</span>
+            </div>
+          </div>
+          <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Close navigation" class="lg:hidden w-8 h-8 rounded inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <div class="px-gutter-md pt-gutter-md pb-gutter-sm">
+          <div class="px-3 py-2 rounded bg-primary-soft border border-light-outline-variant flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-on-primary-soft">event_note</span>
+            <span class="font-label text-label-md text-on-primary-soft" data-design-text-token="label-md">Organizer Studio</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary navigation" class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+          <a href="#overview" aria-current="page" class="w-full px-3 py-2.5 rounded flex items-center gap-gutter-sm transition-colors duration-state-change bg-primary-soft text-on-primary-soft border border-light-primary/20">
+            <span class="material-symbols-outlined text-[20px]">dashboard</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="../create-event-form/CreateEventForm.html" class="w-full px-3 py-2.5 rounded flex items-center gap-gutter-sm transition-colors duration-state-change text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface border border-transparent">
+            <span class="material-symbols-outlined text-[20px]">add_circle</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Create Event</span>
+          </a>
+          <a href="#manage-events" class="w-full px-3 py-2.5 rounded flex items-center gap-gutter-sm transition-colors duration-state-change text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface border border-transparent">
+            <span class="material-symbols-outlined text-[20px]">edit_calendar</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Manage Events</span>
+          </a>
+          <a href="../event-participation-list/EventParticipationList.html" class="w-full px-3 py-2.5 rounded flex items-center gap-gutter-sm transition-colors duration-state-change text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface border border-transparent">
+            <span class="material-symbols-outlined text-[20px]">groups</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Participants</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-light-outline-variant">
+        <div class="p-3 rounded bg-light-surface-container-low flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Spring Semester 2027</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Connecting Students Through Campus Events.</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Shell -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Open navigation menu" class="lg:hidden w-9 h-9 rounded border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <div class="min-w-0">
+            <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">Organizer Dashboard</h1>
+            <p class="font-body text-body-sm text-light-on-surface-variant hidden sm:block" data-design-text-token="body-sm">Connecting Students Through Campus Events</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container">
+            <span class="material-symbols-outlined text-[15px]">bolt</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Instant Role Access</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <label for="role-switcher" class="font-label text-label-md text-light-on-surface-variant hidden sm:inline" data-design-text-token="label-md">Role:</label>
+            <div class="relative">
+              <select id="role-switcher" aria-label="Switch active role" onchange="showToast(&#39;Active role: &#39; + this.value.charAt(0).toUpperCase() + this.value.slice(1))" class="appearance-none pl-9 pr-9 py-2 rounded bg-primary-soft border border-light-primary text-on-primary-soft font-label text-label-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-light-primary">
+                <option value="student">Student</option>
+                <option value="organizer" selected>Organizer</option>
+                <option value="admin">Admin</option>
+              </select>
+              <span class="material-symbols-outlined text-[18px] text-on-primary-soft absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">event_note</span>
+              <span class="material-symbols-outlined text-[18px] text-on-primary-soft absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Organizer Content -->
+      <main id="overview" class="flex-1 p-gutter-md lg:p-gutter-lg max-w-[1320px] w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Action Header -->
+        <section class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Organizer Workspace</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Create campus events, monitor student registrations, and manage participation rosters.</p>
+          </div>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="openEventModal()" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change shadow-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">+ Create New Event</span>
+          </button>
+        </section>
+
+        <!-- Organizer KPI Overview -->
+        <section id="organizer-kpis" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+          <!-- Populated by JS -->
+        </section>
+
+        <!-- Manage Events Table -->
+        <section id="manage-events" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Manage Events</h3>
+            <span id="events-count-label" class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">6 events</span>
+          </div>
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Event Title</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Date &amp; Location</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Registrations</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Status</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="organizer-events-tbody" class="divide-y divide-light-outline-variant">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Participation List Section -->
+        <section class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Participation List</h3>
+            <a href="../event-participation-list/EventParticipationList.html" class="font-label text-label-md text-light-primary hover:underline">Open Full Roster</a>
+          </div>
+          <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden shadow-sm">
+            <div class="p-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+              <div class="relative flex-1 min-w-[220px] max-w-sm">
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+                <input id="participant-search" type="search" oninput="renderParticipants()" placeholder="Search student name, ID, or department..." class="w-full pl-9 pr-3 py-2 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </div>
+              <button type="button" onclick="showToast(&#39;Participation roster exported to CSV.&#39;)" class="inline-flex items-center gap-gutter-sm px-gutter-md py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[18px]">download</span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Export CSV</span>
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Student Name</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Student ID</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Email</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Department</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Registration Date</th>
+                  </tr>
+                </thead>
+                <tbody id="participants-tbody" class="divide-y divide-light-outline-variant">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create / Edit Event Modal -->
+  <dialog id="event-form-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="event-modal-title" class="rounded-lg bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-xl p-0 w-[calc(100%-24px)] max-w-2xl backdrop:bg-light-on-surface/50">
+    <form id="event-form" onsubmit="handleEventFormSubmit(event)" class="flex flex-col">
+      <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-start justify-between gap-gutter-md">
+        <div>
+          <h2 id="event-modal-title" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Create New Event</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Publish a new campus event for student registration.</p>
+        </div>
+        <button type="button" onclick="closeEventModal()" aria-label="Close dialog" class="w-8 h-8 rounded inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+
+      <div class="p-gutter-lg grid grid-cols-1 md:grid-cols-2 gap-gutter-md max-h-[716px] overflow-y-auto" data-stitch-vh="max-h-[716px]===max-h-[70vh]">
+        <input type="hidden" id="form-event-id" value>
+        <label class="flex flex-col gap-gutter-xs md:col-span-2">
+          <span class="font-label text-label-md text-light-on-surface">Event Title *</span>
+          <input id="form-event-title" type="text" required placeholder="e.g., Spring Robotics &amp; AI Expo" class="w-full px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md">
+        </label>
+        <label class="flex flex-col gap-gutter-xs md:col-span-2">
+          <span class="font-label text-label-md text-light-on-surface">Event Description *</span>
+          <textarea id="form-event-desc" rows="3" required placeholder="Describe the event..." class="w-full px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md"></textarea>
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface">Event Date *</span>
+          <input id="form-event-date" type="date" required value="2027-02-18" class="w-full px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md">
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface">Event Time *</span>
+          <input id="form-event-time" type="time" required value="14:00" class="w-full px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md">
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface">Event Location *</span>
+          <input id="form-event-location" type="text" required placeholder="e.g., Engineering Hall B" class="w-full px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md">
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface">Event Category *</span>
+          <select id="form-event-category" class="w-full px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md">
+            <option value="Technology">Technology</option>
+            <option value="Career">Career</option>
+            <option value="Academic">Academic</option>
+            <option value="Cultural">Cultural</option>
+            <option value="Workshop">Workshop</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface">Maximum Participant Limit *</span>
+          <input id="form-event-capacity" type="number" min="10" max="2000" required value="150" class="w-full px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md tabular-nums">
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface">Event Banner</span>
+          <select id="form-event-image" class="w-full px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md">
+            <option value="../../images/event_hackathon.jpg">Innovation Hall Banner</option>
+            <option value="../../images/event_career_fair.jpg">Student Union Ballroom</option>
+            <option value="../../images/event_ai_symposium.jpg">Lecture Auditorium</option>
+            <option value="../../images/event_cultural_fest.jpg">Campus Quad Festival</option>
+          </select>
+        </label>
+      </div>
+
+      <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-end gap-gutter-sm">
+        <button type="button" onclick="closeEventModal()" class="px-gutter-md py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low">
+          <span class="font-label text-label-lg">Cancel</span>
+        </button>
+        <button type="submit" id="event-modal-submit-btn" class="px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container">
+          <span class="font-label text-label-lg">Publish Event</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Toast -->
+  <div id="toast-banner" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden items-center gap-gutter-sm px-gutter-md py-3 rounded-md bg-light-inverse-surface text-light-inverse-on-surface shadow-lg">
+    <span class="material-symbols-outlined text-[18px] text-light-inverse-primary">check_circle</span>
+    <span id="toast-message" class="font-label text-label-md" data-design-text-token="label-md">Action completed</span>
+  </div>
+
+  <script>
+    const orgState = {
+      events: [
+        { id: 'evt-1', title: 'Annual Campus Hackathon 2027', category: 'Technology', displayDate: 'Jan 18, 2027', time: '9:00 AM', location: 'Innovation Hall, Room 204', registeredCount: 142, capacity: 200, status: 'Open', isUpcoming: true },
+        { id: 'evt-2', title: 'Spring Career & Internship Fair', category: 'Career', displayDate: 'Jan 24, 2027', time: '10:30 AM', location: 'Student Union Ballroom', registeredCount: 284, capacity: 300, status: 'Filling Fast', isUpcoming: true },
+        { id: 'evt-3', title: 'Applied AI & Ethics Symposium', category: 'Academic', displayDate: 'Feb 02, 2027', time: '2:00 PM', location: 'Science Auditorium A', registeredCount: 96, capacity: 150, status: 'Open', isUpcoming: true },
+        { id: 'evt-4', title: 'Quad Cultural & Music Showcase', category: 'Cultural', displayDate: 'Feb 09, 2027', time: '4:30 PM', location: 'Central Campus Quad', registeredCount: 250, capacity: 250, status: 'Full', isUpcoming: true },
+        { id: 'evt-5', title: 'Product Design Portfolio Workshop', category: 'Workshop', displayDate: 'Dec 12, 2026', time: '1:00 PM', location: 'Design Studio 108', registeredCount: 64, capacity: 64, status: 'Completed', isUpcoming: false },
+        { id: 'evt-6', title: 'Cloud Architecture Bootcamp', category: 'Technology', displayDate: 'Dec 04, 2026', time: '3:30 PM', location: 'Tech Lab 302', registeredCount: 88, capacity: 100, status: 'Completed', isUpcoming: false }
+      ],
+      participants: [
+        { id: 'CC-2027-0412', name: 'Maya Lin', email: 'm.lin@campus.edu', department: 'Computer Science', regDate: 'Jan 05, 2027' },
+        { id: 'CC-2027-0891', name: 'Daniela Ortiz', email: 'd.ortiz@campus.edu', department: 'Electrical Engineering', regDate: 'Jan 06, 2027' },
+        { id: 'CC-2027-0318', name: 'Noah Patel', email: 'n.patel@campus.edu', department: 'Data Science', regDate: 'Jan 08, 2027' },
+        { id: 'CC-2027-0554', name: 'Hannah Brooks', email: 'h.brooks@campus.edu', department: 'Business Analytics', regDate: 'Jan 09, 2027' },
+        { id: 'CC-2027-0720', name: 'Liam Chen', email: 'l.chen@campus.edu', department: 'Mechanical Eng.', regDate: 'Jan 10, 2027' }
+      ]
+    };
+
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function renderOrganizer() {
+      const totalEvents = orgState.events.length;
+      const totalRegs = orgState.events.reduce((s, e) => s + e.registeredCount, 0);
+      const upcoming = orgState.events.filter(e => e.isUpcoming).length;
+      const completed = orgState.events.filter(e => e.status === 'Completed').length;
+
+      document.getElementById('organizer-kpis').innerHTML = `
+        ${kpiCard('Total Events Created', totalEvents, 'Active & archived', 'edit_calendar', 'bg-primary-soft text-on-primary-soft')}
+        ${kpiCard('Total Student Registrations', totalRegs.toLocaleString(), 'Verified student RSVPs', 'how_to_reg', 'bg-success-container text-on-success-container')}
+        ${kpiCard('Upcoming Events', upcoming, 'Scheduled ahead', 'upcoming', 'bg-light-secondary-container text-light-on-secondary-container')}
+        ${kpiCard('Completed Events', completed, 'Past semester archive', 'task_alt', 'bg-light-surface-container text-light-on-surface-variant')}
+      `;
+
+      document.getElementById('events-count-label').textContent = totalEvents + ' events';
+
+      document.getElementById('organizer-events-tbody').innerHTML = orgState.events.map(evt => `
+        <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+          <td class="px-gutter-md py-3.5">
+            <div class="font-label text-label-lg text-light-on-surface">${evt.title}</div>
+            <div class="font-body text-body-sm text-light-on-surface-variant">${evt.category}</div>
+          </td>
+          <td class="px-gutter-md py-3.5">
+            <div class="font-body text-body-md text-light-on-surface">${evt.displayDate} · ${evt.time}</div>
+            <div class="font-body text-body-sm text-light-on-surface-variant">${evt.location}</div>
+          </td>
+          <td class="px-gutter-md py-3.5">
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums">${evt.registeredCount} / ${evt.capacity}</span>
+          </td>
+          <td class="px-gutter-md py-3.5">
+            <span class="px-2.5 py-1 rounded-full font-label text-label-sm ${statusClass(evt.status)}">${evt.status}</span>
+          </td>
+          <td class="px-gutter-md py-3.5 text-right">
+            <div class="inline-flex items-center justify-end gap-gutter-xs">
+              <a href="../event-participation-list/EventParticipationList.html" class="px-2.5 py-1.5 rounded bg-primary-soft text-on-primary-soft hover:opacity-90 font-label text-label-md">View Participants</a>
+              <button type="button" onclick="openEventModal('${evt.id}')" aria-label="Edit event" class="w-8 h-8 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[17px]">edit</span>
+              </button>
+              <button type="button" onclick="deleteEvent('${evt.id}')" aria-label="Delete event" class="w-8 h-8 rounded border border-light-outline-variant text-light-error hover:bg-light-error-container inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[17px]">delete</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      renderParticipants();
+    }
+
+    function renderParticipants() {
+      const q = document.getElementById('participant-search').value.toLowerCase().trim();
+      const rows = orgState.participants.filter(p =>
+        !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || p.department.toLowerCase().includes(q)
+      );
+      document.getElementById('participants-tbody').innerHTML = rows.map(p => `
+        <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+          <td class="px-gutter-md py-3.5 font-label text-label-lg text-light-on-surface">${p.name}</td>
+          <td class="px-gutter-md py-3.5 font-mono text-mono-md text-light-on-surface-variant tabular-nums">${p.id}</td>
+          <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant">${p.email}</td>
+          <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface">${p.department}</td>
+          <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant tabular-nums">${p.regDate}</td>
+        </tr>
+      `).join('');
+    }
+
+    function openEventModal(id = null) {
+      const modal = document.getElementById('event-form-modal');
+      const titleEl = document.getElementById('event-modal-title');
+      const btnSpan = document.getElementById('event-modal-submit-btn').querySelector('span');
+      if (id) {
+        const evt = orgState.events.find(e => e.id === id);
+        if (!evt) return;
+        document.getElementById('form-event-id').value = evt.id;
+        document.getElementById('form-event-title').value = evt.title;
+        document.getElementById('form-event-location').value = evt.location;
+        document.getElementById('form-event-category').value = evt.category;
+        document.getElementById('form-event-capacity').value = evt.capacity;
+        titleEl.textContent = 'Edit Event';
+        btnSpan.textContent = 'Save Changes';
+      } else {
+        document.getElementById('event-form').reset();
+        document.getElementById('form-event-id').value = '';
+        titleEl.textContent = 'Create New Event';
+        btnSpan.textContent = 'Publish Event';
+      }
+      modal.showModal();
+    }
+
+    function closeEventModal() {
+      document.getElementById('event-form-modal').close();
+    }
+
+    function handleEventFormSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('form-event-id').value;
+      const title = document.getElementById('form-event-title').value.trim();
+      const location = document.getElementById('form-event-location').value.trim();
+      const category = document.getElementById('form-event-category').value;
+      const capacity = parseInt(document.getElementById('form-event-capacity').value, 10) || 100;
+
+      if (id) {
+        const evt = orgState.events.find(ev => ev.id === id);
+        if (evt) {
+          evt.title = title;
+          evt.location = location;
+          evt.category = category;
+          evt.capacity = capacity;
+        }
+        showToast('Updated "' + title + '"');
+      } else {
+        orgState.events.unshift({
+          id: 'evt-' + Date.now(),
+          title,
+          category,
+          displayDate: 'Feb 18, 2027',
+          time: '2:00 PM',
+          location,
+          registeredCount: 1,
+          capacity,
+          status: 'Open',
+          isUpcoming: true
+        });
+        showToast('Published "' + title + '"');
+      }
+      closeEventModal();
+      renderOrganizer();
+    }
+
+    function deleteEvent(id) {
+      const evt = orgState.events.find(e => e.id === id);
+      if (!evt) return;
+      orgState.events = orgState.events.filter(e => e.id !== id);
+      showToast('Deleted "' + evt.title + '"');
+      renderOrganizer();
+    }
+
+    function kpiCard(label, value, sub, icon, badgeClass) {
+      return `
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h3 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">${label}</h3>
+            <span class="w-9 h-9 rounded inline-flex items-center justify-center ${badgeClass}">
+              <span class="material-symbols-outlined text-[20px]">${icon}</span>
+            </span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p class="font-headline text-display-lg-mobile lg:text-display-lg text-light-on-surface tabular-nums" data-design-text-token="display-lg">${value}</p>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">${sub}</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function statusClass(s) {
+      if (s === 'Open') return 'bg-success-container text-on-success-container';
+      if (s === 'Filling Fast') return 'bg-warning-container text-on-warning-container';
+      if (s === 'Full') return 'bg-light-error-container text-light-on-error-container';
+      return 'bg-light-surface-container text-light-on-surface-variant';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      document.getElementById('toast-message').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2600);
+    }
+
+    renderOrganizer();
+  </script>
+
+
+</body></html>
