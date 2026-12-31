@@ -271,6 +271,57 @@ class ApiWorkflowTests(unittest.TestCase):
         )
 
     @patch.object(app.supabase, "table")
+    def test_profile_update_saves_only_editable_fields(self, table):
+        profile_id = "00000000-0000-4000-8000-000000000002"
+        lookup_query = self.chain([{"id": profile_id, "role": "student"}])
+        update_query = self.chain([{"id": profile_id, "role": "student", "name": "A Student", "department": "Engineering"}])
+        table.side_effect = [lookup_query, update_query]
+        response = self.client.put(f"/users/workspace-profile/{profile_id}", json={"name": " A Student ", "department": "Engineering"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["profile"]["name"], "A Student")
+        update_query.update.assert_called_once_with({"name": "A Student", "department": "Engineering"})
+
+    @patch.object(app.supabase, "table")
+    def test_profile_update_rejects_protected_role_field(self, table):
+        response = self.client.put(
+            "/users/workspace-profile/00000000-0000-4000-8000-000000000002",
+            json={"role": "admin"},
+        )
+        self.assertEqual(response.status_code, 400)
+        table.assert_not_called()
+
+    @patch.object(app.supabase, "table")
+    def test_profile_avatar_upload_validates_bytes_and_saves_public_url(self, table):
+        profile_id = "00000000-0000-4000-8000-000000000002"
+        table.side_effect = [
+            self.chain([{"id": profile_id, "role": "student"}]),
+            self.chain([{"id": profile_id, "role": "student", "avatar_url": "https://storage.example.test/profile.png"}]),
+        ]
+        bucket = Mock()
+        bucket.get_public_url.return_value = "https://storage.example.test/profile.png"
+        with patch.object(app.supabase.storage, "from_", return_value=bucket):
+            response = self.client.post(
+                f"/users/workspace-profile/{profile_id}/avatar",
+                data={"image": (BytesIO(b"\x89PNG\r\n\x1a\n" + b"png-body"), "profile.png")},
+                content_type="multipart/form-data",
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["profile"]["avatar_url"], bucket.get_public_url.return_value)
+        bucket.upload.assert_called_once()
+
+    @patch.object(app.supabase, "table")
+    def test_profile_avatar_rejects_non_image_content(self, table):
+        profile_id = "00000000-0000-4000-8000-000000000002"
+        table.return_value = self.chain([{"id": profile_id, "role": "student"}])
+        response = self.client.post(
+            f"/users/workspace-profile/{profile_id}/avatar",
+            data={"image": (BytesIO(b"plain text"), "profile.jpg")},
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("valid JPG", response.get_json()["error"])
+
+    @patch.object(app.supabase, "table")
     def test_participant_xlsx_export_contains_real_rows_and_not_tracked_attendance(self, table):
         table.side_effect = [
             self.chain([{"id": "00000000-0000-4000-8000-000000000001", "title": "Workshop", "event_date": "2026-12-30", "location": "Hall A"}]),

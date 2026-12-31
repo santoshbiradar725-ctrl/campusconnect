@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 
@@ -55,6 +55,23 @@ const uploadEventImage = async (eventId, file) => {
   } finally {
     clearTimeout(timeout);
   }
+};
+
+const uploadProfileImage = async (profileId, file) => {
+  const body = new FormData();
+  body.append('image', file);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${apiBase()}/users/workspace-profile/${encodeURIComponent(profileId)}/avatar`, { method: 'POST', body, signal: controller.signal });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || `Profile picture upload failed (${response.status})`);
+    return result;
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error('The profile picture upload timed out. Check the Render service and try again.');
+    if (error instanceof TypeError && /fetch/i.test(error.message)) throw new Error(`Cannot reach the Flask API at ${API}. Check VITE_API_URL and the Render service.`);
+    throw error;
+  } finally { clearTimeout(timeout); }
 };
 
 const eventCount = (event, registrations) => registrations.filter(row => String(row.event_id) === String(event.id)).length;
@@ -365,7 +382,7 @@ function App() {
         {isStudent && view === 'overview' ? <section className="discover-hero"><div className="hero-glow hero-glow-one"/><div className="hero-glow hero-glow-two"/><div className="hero-copy"><span className="hero-kicker">STUDENT WORKSPACE</span><h1>Discover Campus Events</h1><p>Find something worth showing up for.</p><div className="hero-search"><label><span aria-hidden="true">⌕</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search workshops, concerts, sports…" aria-label="Search campus events"/></label><button className="btn btn-gradient" onClick={() => document.getElementById('event-discovery')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Explore events <span>→</span></button></div></div><div className="hero-art" aria-hidden="true"><span className="hero-orbit hero-orbit-one"/><span className="hero-orbit hero-orbit-two"/><span className="hero-art-label">YOUR NEXT CAMPUS MOMENT</span><b>Make<br/>memories.</b><span className="hero-art-spark">✦</span></div></section> : <div className="page-heading"><div><div className="eyebrow">{roleName(role).toUpperCase()} WORKSPACE</div><h1>{heading}</h1><p>{isStudent ? 'Find something worth showing up for.' : isAdmin ? 'Review campus activity and manage events.' : 'Create campus events and follow participation.'}</p></div>{isManager && <button className="btn btn-primary" disabled={!organizerId} title={!organizerId ? 'Organizer workspace is unavailable' : ''} onClick={() => { setModalEvent(null); setEventModalOpen(true); }}><span>＋</span> Create event</button>}</div>}
 
         {loading ? <div className="loading"><span className="spinner"/> Loading campus data…</div> : <>
-          {view !== 'registrations' && <div className="stats-row">
+          {view !== 'registrations' && view !== 'profile' && <div className="stats-row">
             {(isStudent
               ? [['Available events', String(availableEvents), 'Open with seats available', '▦'], ['Your registrations', String(myRegistrations.length), 'Events you joined', '✓'], ['Campus registrations', String(registrations.length), 'Across all events', '◉']]
               : isAdmin
@@ -374,7 +391,11 @@ function App() {
             ).map(([label, value, sub, icon]) => <div className="stat-card" key={label}><div className="stat-top"><span>{label}</span><span className="stat-icon">{icon}</span></div><strong>{value}</strong><small>{sub}</small></div>)}
           </div>}
 
-          {view === 'profile' && isStudent ? <StudentProfile profile={profiles.student || users.find(user => String(user.id) === String(studentId))} registrations={myRegistrations} events={events}/>
+          {view === 'profile' && isStudent ? <StudentProfile profile={profiles.student || users.find(user => String(user.id) === String(studentId))} registrations={myRegistrations} events={events} onProfileUpdated={updated => {
+            setProfiles(current => ({ ...current, student: updated }));
+            setUsers(current => [...current.filter(user => String(user.id) !== String(updated.id)), updated]);
+            localStorage.setItem('campusconnect.workspace.student', JSON.stringify(updated));
+          }}/>
             : view === 'analytics' ? <AnalyticsDashboard events={myEvents} registrations={registrations} />
             : view === 'registrations' && isStudent ? <section className="section"><div className="section-head"><div><h2>Your registrations</h2><p>Events you have signed up for</p></div><span className="pill pill-blue">{myRegistrations.length} registered</span></div>{myRegistrations.length ? <div className="event-grid">{myRegistrations.map(row => { const event = events.find(item => String(item.id) === String(row.event_id)); return event && <EventCard key={row.id || event.id} event={event} count={eventCount(event, registrations)} role="student" profileReady={Boolean(studentId)} registered busy={busy} onRegister={register} onCancel={cancelRegistration} onDetails={setDetailsEvent}/>; })}</div> : <Empty title="No registrations yet" text="Explore campus events and register to save your place." action="Discover events" onClick={() => setView('overview')}/>}</section>
             : view === 'registrations' && isAdmin ? <AdminRegistrations registrations={registrations} events={events} users={users} onEvent={setDetailsEvent}/>
@@ -393,24 +414,57 @@ function App() {
 }
 
 const artStyles = ['art-blue', 'art-violet', 'art-orange', 'art-mint'];
-function StudentProfile({ profile, registrations, events }) {
-  const personName = profile?.name || profile?.full_name || 'Anonymous workspace profile';
-  const completedCount = registrations.filter(row => {
-    const event = events.find(item => String(item.id) === String(row.event_id));
-    return event?.event_date && new Date(`${String(event.event_date).slice(0, 10)}T12:00:00`) < new Date();
-  }).length;
-  const upcomingCount = registrations.filter(row => {
-    const event = events.find(item => String(item.id) === String(row.event_id));
-    return !event?.event_date || new Date(`${String(event.event_date).slice(0, 10)}T12:00:00`) >= new Date();
-  }).length;
+function StudentProfile({ profile, registrations, events, onProfileUpdated }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState({ name: '', student_id: '', department: '', college_name: '', phone: '', bio: '' });
+  const [imageFile, setImageFile] = useState(null);
+  const [removeAvatar, setRemoveAvatar] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [historyFilter, setHistoryFilter] = useState('all');
+  const personName = profile?.name || profile?.full_name || '';
+  const imagePreview = useMemo(() => imageFile ? URL.createObjectURL(imageFile) : '', [imageFile]);
+  useEffect(() => () => { if (imagePreview) URL.revokeObjectURL(imagePreview); }, [imagePreview]);
+  const avatarUrl = removeAvatar ? '' : imagePreview || profile?.avatar_url || '';
+  const realEmail = profile?.email && !String(profile.email).toLowerCase().endsWith('.invalid') ? profile.email : '';
+  const getEvent = row => events.find(item => String(item.id) === String(row.event_id));
+  const isPast = event => Boolean(event?.event_date && new Date(`${String(event.event_date).slice(0, 10)}T23:59:59`) < new Date());
+  const completedCount = registrations.filter(row => isPast(getEvent(row))).length;
+  const upcomingCount = registrations.length - completedCount;
+  const visibleRows = registrations.filter(row => historyFilter === 'all' || (historyFilter === 'completed' ? isPast(getEvent(row)) : historyFilter === 'upcoming' ? !isPast(getEvent(row)) : false));
+  const startEdit = () => {
+    setDraft({ name: profile?.name || profile?.full_name || '', student_id: profile?.student_id || profile?.student_number || '', department: profile?.department || profile?.major || profile?.program || '', college_name: profile?.college_name || '', phone: profile?.phone || '', bio: profile?.bio || '' });
+    setImageFile(null); setRemoveAvatar(false); setMessage(''); setError(''); setEditing(true);
+  };
+  const cancelEdit = () => { setEditing(false); setImageFile(null); setRemoveAvatar(false); setError(''); };
+  const saveProfile = async event => {
+    event.preventDefault();
+    if (!profile?.id) { setError('The student profile is still loading. Refresh and try again.'); return; }
+    const hasExistingName = Boolean(profile?.name || profile?.full_name);
+    if (hasExistingName && !draft.name.trim()) { setError('Enter your name before saving.'); return; }
+    const updates = { ...draft };
+    if (!updates.name.trim()) delete updates.name;
+    setSaving(true); setError(''); setMessage('');
+    try {
+      const response = await request(`/users/workspace-profile/${encodeURIComponent(profile.id)}`, { method: 'PUT', body: JSON.stringify(updates) });
+      let updated = response.profile;
+      if (imageFile) updated = (await uploadProfileImage(profile.id, imageFile)).profile;
+      else if (removeAvatar) updated = (await request(`/users/workspace-profile/${encodeURIComponent(profile.id)}/avatar`, { method: 'DELETE' })).profile;
+      onProfileUpdated(updated);
+      setEditing(false); setImageFile(null); setRemoveAvatar(false); setMessage('Profile saved successfully.');
+    } catch (saveError) { setError(saveError.message || 'Could not save your profile.'); }
+    finally { setSaving(false); }
+  };
+  const field = (key, label, limit, type = 'text') => <label className="profile-form-field" key={key}><span>{label}</span>{key === 'bio' ? <textarea maxLength={limit} rows="4" value={draft[key]} onChange={event => setDraft(current => ({ ...current, [key]: event.target.value }))} placeholder={`Add your ${label.toLowerCase()}`}/> : <input type={type} maxLength={limit} value={draft[key]} onChange={event => setDraft(current => ({ ...current, [key]: event.target.value }))} placeholder={`Add your ${label.toLowerCase()}`}/>}</label>;
+  const details = [['Student ID', profile?.student_id || profile?.student_number], ['Department', profile?.department || profile?.major || profile?.program], ['College', profile?.college_name], ['Email', realEmail], ['Phone', profile?.phone], ['About', profile?.bio]];
   return <section className="section profile-layout">
-    <article className="profile-card"><div className="profile-avatar">{initials(personName)}</div><div className="profile-main"><span className="eyebrow">WORKSPACE PROFILE</span><h2>{personName}</h2><p>{profile?.email || 'No email address provided'}</p></div><span className="pill pill-blue">Student</span><dl className="profile-fields"><div><dt>Profile ID</dt><dd>{profile?.id || 'Profile is still being created'}</dd></div><div><dt>Student identifier</dt><dd>{profile?.student_id || profile?.student_number || 'Not provided'}</dd></div><div><dt>Department</dt><dd>{profile?.department || profile?.major || profile?.program || 'Not provided'}</dd></div><div><dt>Year of study</dt><dd>{profile?.year_of_study || 'Not provided'}</dd></div></dl><p className="profile-note">This is a demonstration workspace profile stored in this browser. It does not verify a student's identity.</p></article>
-    <div className="profile-history"><div className="profile-history-heading"><div><h2>Registration history</h2><p>Current registrations from Supabase</p></div><span className="pill pill-blue">{registrations.length} total</span></div><div className="history-summary"><div><b>{upcomingCount}</b><span>Upcoming</span></div><div><b>{completedCount}</b><span>Past events</span></div></div>{registrations.length ? <div className="history-list">{registrations.map(row => {
-      const event = events.find(item => String(item.id) === String(row.event_id));
-      if (!event) return null;
-      const past = Boolean(event.event_date && new Date(`${String(event.event_date).slice(0, 10)}T12:00:00`) < new Date());
-      return <article className="history-item" key={row.id || `${row.user_id}-${row.event_id}`}><span className={`history-mark ${past ? 'past' : ''}`}>{past ? '✓' : '▦'}</span><div className="history-copy"><b>{event.title || 'Untitled event'}</b><span>{formatDate(event.event_date)} · {event.location || 'Location not set'}</span></div><span className={`pill ${past ? 'pill-gray' : 'pill-green'}`}>{past ? 'Past event' : 'Registered'}</span></article>;
-    })}</div> : <Empty title="No registration history yet" text="Your event registrations will appear here after you sign up."/>}</div>
+    {message && <div className="profile-feedback profile-feedback-success" role="status">{message}</div>}{error && <div className="profile-feedback profile-feedback-error" role="alert">{error}</div>}
+    <article className="profile-hero-card"><div className="profile-hero-glow"/><div className="profile-hero-content"><div className="profile-avatar-wrap">{avatarUrl ? <img className="profile-avatar-image" src={avatarUrl} alt="Student profile"/> : <div className="profile-avatar profile-avatar-large">{personName ? initials(personName) : 'CC'}</div>}<span className="profile-avatar-status" aria-hidden="true"/></div><div className="profile-hero-copy"><span className="profile-overline">YOUR CAMPUS PROFILE</span><h2>{personName || 'Student profile'}</h2><div className="profile-hero-meta"><span className="profile-role-badge">♙ Student</span><span>{profile?.department || profile?.major || profile?.program || 'Department not provided'}</span></div><p>{profile?.bio || 'Your profile information and event activity in one place.'}</p></div><button className="btn profile-edit-button" type="button" onClick={editing ? cancelEdit : startEdit}>{editing ? 'Cancel editing' : '✎ Edit profile'}</button></div></article>
+    <div className="profile-stat-grid"><article className="profile-stat-card"><span className="profile-stat-icon profile-icon-blue">▣</span><div><strong>{registrations.length}</strong><span>Total registrations</span></div></article><article className="profile-stat-card"><span className="profile-stat-icon profile-icon-cyan">◷</span><div><strong>{upcomingCount}</strong><span>Upcoming events</span></div></article><article className="profile-stat-card"><span className="profile-stat-icon profile-icon-purple">✓</span><div><strong>{completedCount}</strong><span>Completed events</span></div></article><article className="profile-stat-card"><span className="profile-stat-icon profile-icon-muted">—</span><div><strong>—</strong><span>Attendance not tracked</span></div></article></div>
+    <div className="profile-content-grid"><section className="profile-panel"><div className="profile-panel-heading"><div><span className="profile-overline">PERSONAL</span><h3>Personal information</h3><p>Details saved to your CampusConnect workspace profile.</p></div></div>{editing ? <form onSubmit={saveProfile} className="profile-edit-form" noValidate><div className="profile-avatar-editor"><div className="profile-avatar-preview">{avatarUrl ? <img src={avatarUrl} alt="Selected profile preview"/> : initials(draft.name) || 'CC'}</div><div><b>Profile picture</b><p>JPG, PNG or WEBP · up to 5 MB</p><div className="profile-avatar-actions"><label className="btn btn-outline profile-file-button">Choose image<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const file = event.target.files?.[0]; if (!file) return; if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setError('Choose a JPG, PNG, or WEBP image.'); return; } if (file.size > 5 * 1024 * 1024) { setError('Images must be 5 MB or smaller.'); return; } setError(''); setRemoveAvatar(false); setImageFile(file); }}/></label>{(avatarUrl || profile?.avatar_url) && <button type="button" className="btn btn-outline" onClick={() => { setImageFile(null); setRemoveAvatar(true); }}>Remove picture</button>}</div></div></div><div className="profile-form-grid">{field('name', 'Full name', 100)}{field('student_id', 'Student ID', 50)}{field('department', 'Department', 100)}{field('college_name', 'College name', 150)}{field('phone', 'Phone number', 30, 'tel')}{field('bio', 'Profile description', 500)}</div><div className="profile-form-actions"><button className="btn btn-outline" type="button" onClick={cancelEdit} disabled={saving}>Cancel</button><button className="btn btn-primary" type="submit" disabled={saving}>{saving ? <><span className="spinner"/> Saving…</> : 'Save changes'}</button></div></form> : <div className="profile-info-grid">{details.map(([label, value]) => <div className="profile-info-item" key={label}><span>{label}</span><b className={!value ? 'profile-not-provided' : ''}>{value || 'Not provided'}</b></div>)}</div>}</section>
+      <section className="profile-panel profile-history-panel"><div className="profile-panel-heading profile-history-head"><div><span className="profile-overline">YOUR ACTIVITY</span><h3>Registration history</h3><p>Current registrations from the campus database.</p></div><span className="pill pill-blue">{registrations.length} total</span></div><div className="profile-filter-row">{[['all', 'All'], ['upcoming', 'Upcoming'], ['completed', 'Completed'], ['cancelled', 'Cancelled']].map(([id, label]) => <button type="button" key={id} className={`profile-filter ${historyFilter === id ? 'active' : ''}`} onClick={() => setHistoryFilter(id)}>{label}</button>)}</div>{historyFilter === 'cancelled' ? <div className="profile-history-empty"><span>↶</span><b>Cancelled history is not stored</b><p>Cancelled registrations are deleted from the current database schema.</p></div> : visibleRows.length ? <div className="profile-history-list">{visibleRows.map(row => { const event = getEvent(row); const past = isPast(event); return <article className="profile-history-row" key={row.id || `${row.user_id}-${row.event_id}`}><img src={event?.image_url || (event ? eventFallbackImage(event) : '')} alt="" onError={e => { e.currentTarget.style.visibility = 'hidden'; }}/><div className="profile-history-event"><b>{event?.title || 'Event details unavailable'}</b><span>{event?.event_date ? formatDate(event.event_date) : 'Event date not provided'}{event?.location ? ` · ${event.location}` : ''}</span><small>Registered {row.created_at ? new Date(row.created_at).toLocaleDateString() : 'date not provided'}</small></div><div className="profile-history-status"><span className={`pill ${past ? 'pill-gray' : 'pill-green'}`}>{past ? 'Completed' : 'Upcoming'}</span><small>Attendance not tracked · QR pass unavailable</small></div></article>; })}</div> : <div className="profile-history-empty"><span>▣</span><b>{historyFilter === 'all' ? 'No registrations yet' : `No ${historyFilter} events`}</b><p>{historyFilter === 'all' ? 'Your registrations will appear here when you join an event.' : 'There are no registrations in this category.'}</p></div>}</section></div>
+    <p className="profile-identity-note">This workspace has no login system. Its profile ID is stored in this browser and is not proof of a verified student identity.</p>
   </section>;
 }
 

@@ -63,8 +63,9 @@ def handle_error(error):
     code = str(getattr(error, "code", "") or "")
     lowered = message.lower()
     if code == "PGRST204" or "schema cache" in lowered or "could not find the" in lowered:
+        migration = "profile_migration.sql" if any(field in lowered for field in ("college_name", "avatar_url", "student_id", "department", "phone", "bio", "name")) else "event_images_migration.sql"
         return jsonify({
-            "error": "The Supabase schema is missing a CampusConnect column. Apply backend/event_images_migration.sql, then reload the PostgREST schema."
+            "error": f"The Supabase schema is missing a CampusConnect column. Apply backend/{migration}, then reload the PostgREST schema."
         }), 500
     if code == "23505" or "duplicate key" in lowered or "unique constraint" in lowered:
         return jsonify({"error": "A matching record already exists."}), 409
@@ -144,6 +145,45 @@ def ensure_role_profile(profile_id, role):
         "p_role": role,
     }).execute()
     return response.data[0] if isinstance(response.data, list) and response.data else response.data
+
+
+PROFILE_PUBLIC_FIELDS = {
+    "id", "email", "role", "name", "full_name", "student_id", "student_number",
+    "department", "major", "program", "year_of_study", "college_name", "phone", "bio", "avatar_url",
+}
+PROFILE_EDIT_LIMITS = {
+    "name": 100,
+    "student_id": 50,
+    "department": 100,
+    "college_name": 150,
+    "phone": 30,
+    "bio": 500,
+}
+
+
+def public_profile(profile):
+    return {key: value for key, value in profile.items() if key in PROFILE_PUBLIC_FIELDS}
+
+
+def find_student_profile(profile_id):
+    response = supabase.table("users").select("id, role").eq("id", profile_id).limit(1).execute()
+    if not response.data:
+        return None, (jsonify({"error": "Student profile not found"}), 404)
+    profile = response.data[0]
+    if str(profile.get("role", "")).lower() != "student":
+        return None, (jsonify({"error": "Only student profiles can be updated here"}), 403)
+    return profile, None
+
+
+def inspect_image(content):
+    signatures = (
+        (b"\xff\xd8\xff", "image/jpeg", "jpg"),
+        (b"\x89PNG\r\n\x1a\n", "image/png", "png"),
+    )
+    image_type = next((item for signature, *item in signatures if content.startswith(signature)), None)
+    if image_type is None and len(content) >= 12 and content[:4] == b"RIFF" and content[8:12] == b"WEBP":
+        image_type = ("image/webp", "webp")
+    return image_type
 
 
 @app.route("/")
@@ -634,11 +674,7 @@ def ensure_workspace_profile():
         profile = ensure_role_profile(profile_id, role)
         if not profile:
             return jsonify({"error": "Could not create the workspace profile"}), 500
-        public_fields = {
-            "id", "email", "role", "name", "full_name", "student_id",
-            "student_number", "department", "major", "program", "year_of_study"
-        }
-        return jsonify({key: value for key, value in profile.items() if key in public_fields}), 200
+        return jsonify(public_profile(profile)), 200
     except APIError as error:
         return handle_error(error)
 
@@ -653,16 +689,85 @@ def get_users():
         )
         # Keep the existing ID/role/email contract and expose only profile
         # fields used by the organizer roster, never credential columns.
-        public_fields = {
-            "id", "email", "role", "name", "full_name", "student_id",
-            "student_number", "department", "major", "program", "year_of_study"
-        }
-        users = [
-            {key: value for key, value in user.items() if key in public_fields}
-            for user in response.data
-        ]
+        users = [public_profile(user) for user in response.data]
         return jsonify(users), 200
 
+    except APIError as error:
+        return handle_error(error)
+
+
+@app.route("/users/workspace-profile/<profile_id>", methods=["PUT"])
+def update_workspace_profile(profile_id):
+    try:
+        if not valid_uuid(profile_id):
+            return jsonify({"error": "profile_id must be a valid UUID"}), 400
+        data = parse_json_object()
+        if data is None:
+            return jsonify({"error": "Request body must be a valid JSON object"}), 400
+        allowed = set(PROFILE_EDIT_LIMITS)
+        if not data or set(data) - allowed:
+            return jsonify({"error": "Provide editable profile fields only: name, student_id, department, college_name, phone, bio"}), 400
+        payload = {}
+        for field, limit in PROFILE_EDIT_LIMITS.items():
+            if field not in data:
+                continue
+            value = data[field]
+            if value is None:
+                value = ""
+            if not isinstance(value, str) or len(value.strip()) > limit:
+                return jsonify({"error": f"{field} must be text of {limit} characters or fewer"}), 400
+            payload[field] = value.strip() or None
+        if "name" in payload and not payload["name"]:
+            return jsonify({"error": "Full name is required"}), 400
+        _, failure = find_student_profile(profile_id)
+        if failure:
+            return failure
+        response = supabase.table("users").update(payload).eq("id", profile_id).eq("role", "student").select("*").execute()
+        if not response.data:
+            return jsonify({"error": "Student profile not found"}), 404
+        return jsonify({"message": "Profile updated", "profile": public_profile(response.data[0])}), 200
+    except APIError as error:
+        return handle_error(error)
+
+
+@app.route("/users/workspace-profile/<profile_id>/avatar", methods=["POST", "DELETE"])
+def manage_profile_avatar(profile_id):
+    try:
+        if not valid_uuid(profile_id):
+            return jsonify({"error": "profile_id must be a valid UUID"}), 400
+        _, failure = find_student_profile(profile_id)
+        if failure:
+            return failure
+        if request.method == "DELETE":
+            response = supabase.table("users").update({"avatar_url": None}).eq("id", profile_id).eq("role", "student").select("*").execute()
+            if not response.data:
+                return jsonify({"error": "Student profile not found"}), 404
+            return jsonify({"message": "Profile picture removed", "profile": public_profile(response.data[0])}), 200
+
+        uploaded = request.files.get("image")
+        if uploaded is None or not uploaded.filename:
+            return jsonify({"error": "Choose an image to upload"}), 400
+        content = uploaded.stream.read(5 * 1024 * 1024 + 1)
+        if not content:
+            return jsonify({"error": "The selected image is empty"}), 400
+        if len(content) > 5 * 1024 * 1024:
+            return jsonify({"error": "Images must be 5 MB or smaller"}), 413
+        image_type = inspect_image(content)
+        if image_type is None:
+            return jsonify({"error": "Choose a valid JPG, PNG, or WEBP image"}), 400
+        mime_type, extension = image_type
+        object_path = f"profiles/{profile_id}/{uuid4().hex}.{extension}"
+        try:
+            bucket = supabase.storage.from_("profile-images")
+            bucket.upload(object_path, content, {"content-type": mime_type, "cache-control": "3600", "upsert": "false"})
+            avatar_url = bucket.get_public_url(object_path)
+        except Exception:
+            app.logger.exception("Supabase Storage rejected a profile image upload")
+            return jsonify({"error": "Profile picture upload failed. Apply backend/profile_migration.sql and check Supabase Storage."}), 502
+        response = supabase.table("users").update({"avatar_url": avatar_url}).eq("id", profile_id).eq("role", "student").select("*").execute()
+        if not response.data:
+            return jsonify({"error": "The picture uploaded, but the student profile could not be updated"}), 404
+        return jsonify({"message": "Profile picture updated", "profile": public_profile(response.data[0])}), 200
     except APIError as error:
         return handle_error(error)
 
