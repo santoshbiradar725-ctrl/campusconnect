@@ -60,3 +60,19 @@ The root `render.yaml` defines a Python web service with `backend` as its root d
 The API has no application-level authentication or authorization. Its Supabase publishable key is not a database bypass key; Supabase table permissions and row-level security still apply. Configure the policies and grants needed for the endpoint operations in the Supabase project.
 
 The API currently sets `Access-Control-Allow-Origin: *`, so browsers may call it from any origin. This also makes the public write endpoints callable from any origin.
+
+## Vercel frontend deployment
+
+The React/Vite frontend is configured in `frontend/vercel.json` for `npm ci`, `npm run build`, output directory `dist`, and SPA fallback routing. In Vercel, import this repository and set **Root Directory** to `frontend`.
+
+Set this Vercel environment variable for Production (and Preview if needed):
+
+| Name | Value |
+| --- | --- |
+| `VITE_API_URL` | The exact HTTPS origin shown for the deployed Render service, for example `https://<your-render-service>.onrender.com` |
+
+Use the service origin only: do not append `/api` or a trailing slash, because Flask routes are at `/events`, `/registrations`, and `/users`. Redeploy after setting or changing the variable; Vite embeds it at build time. Local development continues to use `http://localhost:5000` when `VITE_API_URL` is unset. Production requests reject non-HTTPS remote API URLs.
+
+The current Flask CORS handler allows `Content-Type` and `Accept`, the methods used by the frontend, and `OPTIONS` preflight. It allows all origins and does not send cookies or authorization credentials. The app currently has no authentication, so the role switcher is not an authorization boundary. Restrict CORS and add real authorization before public production use.
+
+After deployment, verify the Render service root returns its API status JSON, then open the Vercel site and check the browser Network panel for successful `GET /events`, `GET /registrations`, and `GET /users`. Test event creation/update/deletion, registration/cancellation, and capacity errors from the deployed site.

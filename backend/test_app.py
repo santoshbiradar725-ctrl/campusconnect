@@ -43,6 +43,20 @@ class ApiWorkflowTests(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertIsInstance(response.get_json()["error"], str)
 
+    def test_cors_preflight_allows_frontend_json_requests(self):
+        response = self.client.options(
+            "/registrations",
+            headers={
+                "Origin": "https://campusconnect.vercel.app",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["Access-Control-Allow-Origin"], "*")
+        self.assertIn("POST", response.headers["Access-Control-Allow-Methods"])
+        self.assertIn("Content-Type", response.headers["Access-Control-Allow-Headers"])
+
     @patch.object(app.supabase, "table")
     def test_event_and_registration_read_routes_return_arrays(self, table):
         table.side_effect = [self.chain([]), self.chain([]), self.chain([])]

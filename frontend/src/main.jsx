@@ -2,12 +2,25 @@
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 
-const API = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
+const configuredApi = String(import.meta.env.VITE_API_URL || '').trim();
+const API = (configuredApi || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
+const API_TIMEOUT_MS = import.meta.env.PROD ? 60000 : 15000;
+const apiBase = () => {
+  if (!API) throw new Error('VITE_API_URL is missing. Add your HTTPS Render service URL to the Vercel project environment variables and redeploy.');
+  let parsed;
+  try { parsed = new URL(API); }
+  catch { throw new Error('VITE_API_URL must be a complete backend URL, including https://.'); }
+  const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname);
+  if (import.meta.env.PROD && parsed.protocol !== 'https:' && !loopback) {
+    throw new Error('Production API URLs must use HTTPS. Update VITE_API_URL in Vercel and redeploy.');
+  }
+  return API;
+};
 const request = async (path, options = {}) => {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
   try {
-    const response = await fetch(`${API}${path}`, {
+    const response = await fetch(`${apiBase()}${path}`, {
       ...options,
       signal: controller.signal,
       headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
@@ -28,10 +41,20 @@ const request = async (path, options = {}) => {
 const uploadEventImage = async (eventId, file) => {
   const body = new FormData();
   body.append('image', file);
-  const response = await fetch(`${API}/events/${encodeURIComponent(eventId)}/image`, { method: 'POST', body });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.error || `Image upload failed (${response.status})`);
-  return result;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${apiBase()}/events/${encodeURIComponent(eventId)}/image`, { method: 'POST', body, signal: controller.signal });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || `Image upload failed (${response.status})`);
+    return result;
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error('The image upload timed out. Check the Render service and try again.');
+    if (error instanceof TypeError && /fetch/i.test(error.message)) throw new Error(`Cannot reach the Flask API at ${API}. Check VITE_API_URL and the Render service.`);
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
 };
 
 const eventCount = (event, registrations) => registrations.filter(row => String(row.event_id) === String(event.id)).length;
